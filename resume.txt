@@ -1,0 +1,3 @@
+John Doe
+Experienced software developer with skills in Python, SQL, and Excel.
+Familiar with data analysis and communication skills.

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mt-4">
+    <h3>Analysis Result</h3>
+    <div class="row my-3">
+        <div class="col-md-4"><div class="card p-3"><small class="text-muted">ATS Score</small><h3>{{ ats.score }}/100 ({{ ats.grade }})</h3></div></div>
+        <div class="col-md-4"><div class="card p-3"><small class="text-muted">Job Match</small><h3>{{ analysis.match_percentage }}%</h3></div></div>
+        <div class="col-md-4"><div class="card p-3"><small class="text-muted">Missing Skills</small><h3>{{ missing|length }}</h3></div></div>
+    </div>
+
+    <a href="{% url 'download_report' analysis.id %}" class="btn btn-success mb-3">Download PDF Report</a>
+
+    <h5>Matched Skills</h5>
+    {% for skill in matched %}
+        <span class="badge bg-success me-1">{{ skill.skill_name }}</span>
+    {% empty %}
+        <p class="text-muted">No skills matched.</p>
+    {% endfor %}
+
+    <h5 class="mt-4">Missing Skills</h5>
+    {% for skill in missing %}
+        <span class="badge bg-danger me-1">{{ skill.skill_name }}</span>
+    {% empty %}
+        <p class="text-muted">No missing skills — great match!</p>
+    {% endfor %}
+
+    <h5 class="mt-4">Recommended Courses</h5>
+    <ul class="list-group">
+        {% for rec in recommendations %}
+            <li class="list-group-item d-flex justify-content-between">
+                {{ rec.skill_name }}
+                <a href="{{ rec.course_link }}" target="_blank">{{ rec.course_name }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <h5 class="mt-4">Skill Match Chart</h5>
+    <div style="max-width: 300px;">
+        <canvas id="skillChart"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('skillChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Matched Skills', 'Missing Skills'],
+                datasets: [{
+                    data: [{{ matched|length }}, {{ missing|length }}],
+                    backgroundColor: ['#198754', '#dc3545']
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    </script>
+</div>
+{% endblock %}
