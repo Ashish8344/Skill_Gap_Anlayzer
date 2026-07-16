@@ -1,13 +1,76 @@
 {% extends 'base.html' %}
+{% block title %}Register - Skill Gap Analyzer{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <h3 class="mb-3">Create your account</h3>
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn btn-primary w-100 mt-2">Register</button>
-        </form>
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow">
+            <div class="card-body p-5">
+                <h2 class="card-title text-center mb-4" style="color: #1F4788;">
+                    <i class="bi bi-person-plus"></i> Create Account
+                </h2>
+                
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <small class="text-danger d-block mt-1">
+                                {% for error in form.username.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </small>
+                        {% endif %}
+                        {% if form.username.help_text %}
+                            <small class="form-text text-muted d-block mt-1">{{ form.username.help_text|safe }}</small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <small class="text-danger d-block mt-1">
+                                {% for error in form.email.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                            <small class="text-danger d-block mt-1">
+                                {% for error in form.password1.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <small class="text-danger d-block mt-1">
+                                {% for error in form.password2.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </small>
+                        {% endif %}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-person-check"></i> Register
+                    </button>
+                </form>
+                
+                <hr class="my-4">
+                <p class="text-center mb-0">Already have an account?
+                    <a href="{% url 'analyzer:login' %}" class="fw-bold">Sign in here</a>
+                </p>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

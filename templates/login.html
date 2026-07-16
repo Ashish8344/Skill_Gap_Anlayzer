@@ -1,13 +1,53 @@
 {% extends 'base.html' %}
+{% block title %}Login - Skill Gap Analyzer{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <h3 class="mb-3">Log in</h3>
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn btn-primary w-100 mt-2">Log in</button>
-        </form>
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow">
+            <div class="card-body p-5">
+                <h2 class="card-title text-center mb-4" style="color: #1F4788;">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+                </h2>
+                
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Username</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <small class="text-danger d-block mt-1">
+                                {% for error in form.username.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">Password</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <small class="text-danger d-block mt-1">
+                                {% for error in form.password.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </small>
+                        {% endif %}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-box-arrow-in-right"></i> Sign In
+                    </button>
+                </form>
+                
+                <hr class="my-4">
+                <p class="text-center mb-0">Don't have an account?
+                    <a href="{% url 'analyzer:register' %}" class="fw-bold">Register now</a>
+                </p>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

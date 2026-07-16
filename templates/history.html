@@ -1,33 +1,131 @@
 {% extends 'base.html' %}
-{% block content %}
-<div class="mt-4">
-    <h3>Your Analysis History</h3>
+{% block title %}Analysis History - Skill Gap Analyzer{% endblock %}
 
-    {% if analyses %}
-    <table class="table table-hover mt-3">
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Job Title</th>
-                <th>Match %</th>
-                <th>ATS Score</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for analysis in analyses %}
-            <tr>
-                <td>{{ analysis.created_at|date:"d M Y, h:i A" }}</td>
-                <td>{{ analysis.job.title|default:"Untitled" }}</td>
-                <td>{{ analysis.match_percentage }}%</td>
-                <td>{{ analysis.atsscore.score }}/100</td>
-                <td><a href="{% url 'analysis_result' analysis.id %}" class="btn btn-sm btn-outline-primary">View</a></td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p class="text-muted mt-3">You haven't run any analysis yet.</p>
-    {% endif %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <h2 class="mb-4" style="color: #1F4788;">
+            <i class="bi bi-clock-history"></i> Analysis History
+        </h2>
+    </div>
+</div>
+
+<!-- Filter Form -->
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <div class="card border-0 shadow">
+            <div class="card-body p-3">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        {{ filter_form.search }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ filter_form.min_match }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ filter_form.sort_by }}
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-funnel"></i> Filter
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analyses List -->
+<div class="row">
+    <div class="col-lg-12">
+        {% if analyses %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Job Title</th>
+                            <th>Company</th>
+                            <th>Match %</th>
+                            <th>ATS Score</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for analysis in analyses %}
+                        <tr>
+                            <td>
+                                <strong>{{ analysis.job.title }}</strong>
+                            </td>
+                            <td>
+                                {{ analysis.job.company|default:"—" }}
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 25px; min-width: 120px;">
+                                    <div class="progress-bar
+                                        {% if analysis.match_percentage >= 80 %}
+                                            bg-success
+                                        {% elif analysis.match_percentage >= 60 %}
+                                            bg-warning
+                                        {% elif analysis.match_percentage >= 40 %}
+                                            bg-danger
+                                        {% else %}
+                                            bg-danger
+                                        {% endif %}"
+                                         style="width: {{ analysis.match_percentage }}%">
+                                        {{ analysis.match_percentage }}%
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if analysis.ats_score %}
+                                    <span class="badge
+                                        {% if analysis.ats_score.score >= 80 %}
+                                            bg-success
+                                        {% elif analysis.ats_score.score >= 60 %}
+                                            bg-warning
+                                        {% elif analysis.ats_score.score >= 40 %}
+                                            bg-danger
+                                        {% else %}
+                                            bg-dark
+                                        {% endif %}">
+                                        {{ analysis.ats_score.score }}/100
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ analysis.created_at|date:"M d, Y H:i" }}</small>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'analyzer:analysis_result' analysis.id %}" class="btn btn-sm btn-outline-primary" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'analyzer:download_report' analysis.id %}" class="btn btn-sm btn-outline-success" title="Download">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                    <a href="{% url 'analyzer:delete_analysis' analysis.id %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center py-5">
+                <h4><i class="bi bi-inbox"></i> No analyses found</h4>
+                <p class="mb-0">Start by creating a new analysis from the dashboard.</p>
+                <a href="{% url 'analyzer:dashboard' %}" class="btn btn-primary mt-3">
+                    <i class="bi bi-plus-circle"></i> Create Analysis
+                </a>
+            </div>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}

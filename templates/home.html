@@ -1,8 +1,82 @@
 {% extends 'base.html' %}
+{% block title %}Home - Skill Gap Analyzer{% endblock %}
+
 {% block content %}
-    <div class="text-center mt-5">
-        <h1>Welcome to the Resume-to-Job Skill Gap Analyzer</h1>
-        <p class="text-muted">Upload your resume, compare it against a job description, and close the skill gap.</p>
-        <a href="{% url 'register' %}" class="btn btn-primary btn-lg mt-3">Get Started</a>
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Hero Section -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold mb-3" style="color: #1F4788;">
+                <i class="bi bi-diagram-3"></i> Skill Gap Analyzer
+            </h1>
+            <p class="lead text-muted mb-4">
+                Discover your skill gaps and get personalized recommendations to advance your career
+            </p>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row mb-5">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div style="font-size: 2.5rem; color: #1F4788; margin-bottom: 1rem;">
+                            <i class="bi bi-file-pdf"></i>
+                        </div>
+                        <h5 class="card-title">Upload Resume</h5>
+                        <p class="card-text">Support for PDF, DOCX, DOC, and TXT formats. Easy and secure file handling.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div style="font-size: 2.5rem; color: #06A77D; margin-bottom: 1rem;">
+                            <i class="bi bi-search"></i>
+                        </div>
+                        <h5 class="card-title">AI Analysis</h5>
+                        <p class="card-text">Advanced NLP technology to extract and analyze skills from your resume.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div style="font-size: 2.5rem; color: #F77F00; margin-bottom: 1rem;">
+                            <i class="bi bi-bar-chart"></i>
+                        </div>
+                        <h5 class="card-title">Detailed Reports</h5>
+                        <p class="card-text">Get comprehensive PDF reports with visualizations and matching percentages.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div style="font-size: 2.5rem; color: #00A8E8; margin-bottom: 1rem;">
+                            <i class="bi bi-book"></i>
+                        </div>
+                        <h5 class="card-title">Learning Paths</h5>
+                        <p class="card-text">Get personalized course recommendations for missing skills.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="text-center mt-5">
+            {% if user.is_authenticated %}
+                <a href="{% url 'analyzer:dashboard' %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-arrow-right"></i> Go to Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'analyzer:register' %}" class="btn btn-primary btn-lg me-3">
+                    <i class="bi bi-person-plus"></i> Get Started
+                </a>
+                <a href="{% url 'analyzer:login' %}" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+                </a>
+            {% endif %}
+        </div>
     </div>
+</div>
 {% endblock %}
