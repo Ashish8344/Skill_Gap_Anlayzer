@@ -1,60 +1,244 @@
 {% extends 'base.html' %}
+{% block title %}Analysis Results - Skill Gap Analyzer{% endblock %}
+
+{% block extra_css %}
+<style>
+    .match-percentage {
+        font-size: 3rem;
+        font-weight: 700;
+        text-align: center;
+    }
+    .skill-match-card {
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        color: white;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="mt-4">
-    <h3>Analysis Result</h3>
-    <div class="row my-3">
-        <div class="col-md-4"><div class="card p-3"><small class="text-muted">ATS Score</small><h3>{{ ats.score }}/100 ({{ ats.grade }})</h3></div></div>
-        <div class="col-md-4"><div class="card p-3"><small class="text-muted">Job Match</small><h3>{{ analysis.match_percentage }}%</h3></div></div>
-        <div class="col-md-4"><div class="card p-3"><small class="text-muted">Missing Skills</small><h3>{{ missing|length }}</h3></div></div>
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <h2 class="mb-3" style="color: #1F4788;">
+            <i class="bi bi-graph-up"></i> Analysis Results
+        </h2>
+        <p class="text-muted">Job: <strong>{{ analysis.job.title }}</strong> at <strong>{{ analysis.job.company }}</strong></p>
     </div>
-
-    <a href="{% url 'download_report' analysis.id %}" class="btn btn-success mb-3">Download PDF Report</a>
-
-    <h5>Matched Skills</h5>
-    {% for skill in matched %}
-        <span class="badge bg-success me-1">{{ skill.skill_name }}</span>
-    {% empty %}
-        <p class="text-muted">No skills matched.</p>
-    {% endfor %}
-
-    <h5 class="mt-4">Missing Skills</h5>
-    {% for skill in missing %}
-        <span class="badge bg-danger me-1">{{ skill.skill_name }}</span>
-    {% empty %}
-        <p class="text-muted">No missing skills — great match!</p>
-    {% endfor %}
-
-    <h5 class="mt-4">Recommended Courses</h5>
-    <ul class="list-group">
-        {% for rec in recommendations %}
-            <li class="list-group-item d-flex justify-content-between">
-                {{ rec.skill_name }}
-                <a href="{{ rec.course_link }}" target="_blank">{{ rec.course_name }}</a>
-            </li>
-        {% endfor %}
-    </ul>
-
-    <h5 class="mt-4">Skill Match Chart</h5>
-    <div style="max-width: 300px;">
-        <canvas id="skillChart"></canvas>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        const ctx = document.getElementById('skillChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'pie',
-            data: {
-                labels: ['Matched Skills', 'Missing Skills'],
-                datasets: [{
-                    data: [{{ matched|length }}, {{ missing|length }}],
-                    backgroundColor: ['#198754', '#dc3545']
-                }]
-            },
-            options: {
-                responsive: true
-            }
-        });
-    </script>
 </div>
+
+<!-- Key Metrics -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="skill-match-card" style="background: linear-gradient(135deg, #06A77D, #00d4aa);">
+            <div style="font-size: 2.5rem; font-weight: 700;">{{ analysis.match_percentage }}%</div>
+            <div class="mt-2">Skill Match</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="skill-match-card" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+            <div style="font-size: 2.5rem; font-weight: 700;">{{ ats_score.score }}/100</div>
+            <div class="mt-2">ATS Score ({{ ats_score.grade }})</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="skill-match-card" style="background: linear-gradient(135deg, #F77F00, #ffb700);">
+            <div style="font-size: 2.5rem; font-weight: 700;">{{ missing_skills|length }}</div>
+            <div class="mt-2">Missing Skills</div>
+        </div>
+    </div>
+</div>
+
+<!-- Skills Breakdown -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow">
+            <div class="card-header" style="background: linear-gradient(135deg, #06A77D, #00d4aa); color: white;">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Matched Skills ({{ matched_skills|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if matched_skills %}
+                    <div>
+                        {% for skill in matched_skills %}
+                            <span class="badge bg-success me-2 mb-2" style="padding: 0.5rem 0.75rem; font-size: 0.85rem;">
+                                <i class="bi bi-check"></i> {{ skill.skill_name }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No matched skills</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card border-0 shadow">
+            <div class="card-header" style="background: linear-gradient(135deg, #D62828, #ff4444); color: white;">
+                <h5 class="mb-0"><i class="bi bi-x-circle"></i> Missing Skills ({{ missing_skills|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if missing_skills %}
+                    <div>
+                        {% for skill in missing_skills %}
+                            <span class="badge bg-danger me-2 mb-2" style="padding: 0.5rem 0.75rem; font-size: 0.85rem;">
+                                <i class="bi bi-x"></i> {{ skill.skill_name }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-success mb-0"><i class="bi bi-check-circle"></i> All skills matched!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Skills Chart -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow">
+            <div class="card-header" style="background: linear-gradient(135deg, #1F4788, #2E5C8A); color: white;">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Skill Distribution</h5>
+            </div>
+            <div class="card-body text-center">
+                <canvas id="skillChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card border-0 shadow">
+            <div class="card-header" style="background: linear-gradient(135deg, #1F4788, #2E5C8A); color: white;">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Match Breakdown</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tbody>
+                        <tr>
+                            <td><strong>Total Required Skills</strong></td>
+                            <td class="text-end">{{ analysis.total_required_skills }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Matched Skills</strong></td>
+                            <td class="text-end text-success"><i class="bi bi-check"></i> {{ analysis.matched_skills_count }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Missing Skills</strong></td>
+                            <td class="text-end text-danger"><i class="bi bi-x"></i> {{ analysis.missing_skills_count }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recommendations -->
+{% if recommendations %}
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <div class="card border-0 shadow">
+            <div class="card-header" style="background: linear-gradient(135deg, #F77F00, #ffb700); color: white;">
+                <h5 class="mb-0"><i class="bi bi-book"></i> Recommended Learning Resources</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Skill</th>
+                                <th>Course</th>
+                                <th>Provider</th>
+                                <th>Level</th>
+                                <th>Duration</th>
+                                <th>Link</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rec in recommendations %}
+                            <tr>
+                                <td><strong>{{ rec.skill_name }}</strong></td>
+                                <td>{{ rec.course_name }}</td>
+                                <td><span class="badge bg-info">{{ rec.provider|title }}</span></td>
+                                <td>
+                                    {% if rec.difficulty == 'beginner' %}
+                                        <span class="badge bg-success">Beginner</span>
+                                    {% elif rec.difficulty == 'intermediate' %}
+                                        <span class="badge bg-warning">Intermediate</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Advanced</span>
+                                    {% endif %}
+                                </td>
+                                <td>{% if rec.estimated_hours %}{{ rec.estimated_hours }}h{% else %}-{% endif %}</td>
+                                <td>
+                                    <a href="{{ rec.course_link }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-box-arrow-up-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Actions -->
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'analyzer:download_report' analysis.id %}" class="btn btn-success">
+                <i class="bi bi-download"></i> Download PDF Report
+            </a>
+            <a href="{% url 'analyzer:history' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to History
+            </a>
+            <a href="{% url 'analyzer:dashboard' %}" class="btn btn-outline-primary">
+                <i class="bi bi-plus-circle"></i> New Analysis
+            </a>
+            <a href="{% url 'analyzer:delete_analysis' analysis.id %}" class="btn btn-outline-danger">
+                <i class="bi bi-trash"></i> Delete
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const ctx = document.getElementById('skillChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Matched Skills', 'Missing Skills'],
+            datasets: [{
+                data: [{{ matched_skills|length }}, {{ missing_skills|length }}],
+                backgroundColor: [
+                    'rgba(6, 168, 125, 0.8)',
+                    'rgba(214, 40, 40, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(6, 168, 125, 1)',
+                    'rgba(214, 40, 40, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+</script>
 {% endblock %}
